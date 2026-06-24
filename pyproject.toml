@@ -1,0 +1,15 @@
+[project]
+name = "cuda-dictation"
+version = "0.1.0"
+description = "Swap OpenWhispr's bundled CPU sherpa-onnx with the CUDA build. See README.md."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "nvidia-cublas-cu12>=12.9.2.10",
+    "nvidia-cuda-runtime-cu12>=12.9.79",
+    "nvidia-cudnn-cu12>=9.23.2.1",
+    "nvidia-pyindex>=1.0.9",
+]
+
+[tool.uv.extra-build-dependencies]
+nvidia-pyindex = ["pip"]
