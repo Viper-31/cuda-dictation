@@ -1,0 +1,6 @@
+& "D:\Program Files\OpenWhispr\resources\bin\sherpa-onnx-ws-win32-x64.exe" `
+   --tokens="$env:USERPROFILE\.cache\openwhispr\parakeet-models\parakeet-unified-en-0.6b\tokens.txt" `
+   --encoder="$env:USERPROFILE\.cache\openwhispr\parakeet-models\parakeet-unified-en-0.6b\encoder.int8.onnx" `
+   --decoder="$env:USERPROFILE\.cache\openwhispr\parakeet-models\parakeet-unified-en-0.6b\decoder.int8.onnx" `
+   --joiner="$env:USERPROFILE\.cache\openwhispr\parakeet-models\parakeet-unified-en-0.6b\joiner.int8.onnx" `
+   --port=6006 --num-threads=2 --debug
