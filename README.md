@@ -8,9 +8,9 @@ rollback.
 ## Considerations
 
 - OpenWhispr ships the CPU sherpa-onnx build via
-  `scripts/download-sherpa-onnx.js`. The CUDA build is a separate artifact on
+  [`scripts/download-sherpa-onnx.js`](https://github.com/OpenWhispr/openwhispr/blob/130fce330520f01ddf156f5a88812f3188721fdd/scripts/download-sherpa-onnx.js#L29-L35). The CUDA build is a separate artifact on
   the k2-fsa/sherpa-onnx release page.
-- The Parakeet path is in-process: `src/helpers/parakeetWsServer.js` spawns
+- The Parakeet path is in-process: [`src/helpers/parakeetWsServer.js`](https://github.com/OpenWhispr/openwhispr/blob/130fce330520f01ddf156f5a88812f3188721fdd/src/helpers/parakeetWsServer.js) spawns
   `resources/bin/sherpa-onnx-ws-win32-x64.exe` (renamed from
   `sherpa-onnx-offline-websocket-server`) and talks to it over a local
   WebSocket on `127.0.0.1:6006`.
