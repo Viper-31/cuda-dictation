@@ -46,51 +46,14 @@ uv pip install nvidia-cuda-runtime-cu12 nvidia-cublas-cu12 nvidia-cudnn
 
 ### 2. Stage the CUDA tarball and swap into `resources/bin/`
 
+[Staging script](parakeet-cuda-swap/stage_tarball.fish)
+
 `cuda-dictation/sherpa-onnx-v1.13.3-win-x64-cuda/` holds the
 extracted CUDA tarball for staging. The tarball itself is not committed 
 
-```fish
-set SRC /mnt/d/Projects/cuda-dictation/sherpa-onnx-v1.13.3-win-x64-cuda
-set DST "/mnt/d/Program Files/OpenWhispr/resources/bin"
-
-# Verify WSL can write to the destination
-touch "$DST/.write-test"; and rm "$DST/.write-test"
-
-# Back up the four OpenWhispr-bundled CPU files
-for f in sherpa-onnx-ws-win32-x64.exe onnxruntime.dll onnxruntime_providers_shared.dll cargs.dll
-    if test -f "$DST/$f"
-        cp "$DST/$f" "$DST/$f.bak"
-    end
-end
-
-# Copy the CUDA-side replacements from the tarball
-cp $SRC/bin/onnxruntime.dll                     $DST/onnxruntime.dll
-cp $SRC/bin/onnxruntime_providers_shared.dll   $DST/onnxruntime_providers_shared.dll
-cp $SRC/bin/onnxruntime_providers_cuda.dll     $DST/onnxruntime_providers_cuda.dll
-cp $SRC/bin/onnxruntime_providers_tensorrt.dll $DST/onnxruntime_providers_tensorrt.dll
-cp $SRC/lib/cargs.dll                          $DST/cargs.dll
-cp $SRC/lib/sherpa-onnx-c-api.dll              $DST/sherpa-onnx-c-api.dll
-cp $SRC/lib/sherpa-onnx-cxx-api.dll            $DST/sherpa-onnx-cxx-api.dll
-
-# Rename the offline-websocket-server binary to the name OpenWhispr expects
-cp $SRC/bin/sherpa-onnx-offline-websocket-server.exe $DST/sherpa-onnx-ws-win32-x64.exe
-
-# Sweep every NVIDIA runtime DLL from the venv next to the executable
-cp /mnt/d/Projects/cuda-dictation/.venv/Lib/site-packages/nvidia/*/bin/*.dll $DST/
-```
-
 ### 3. Smoke test 1 — without `--provider=cuda` (binary works, but on CPU)
 
-Windows PowerShell:
-
-```powershell
-& "D:\Program Files\OpenWhispr\resources\bin\sherpa-onnx-ws-win32-x64.exe" `
-   --tokens="$env:USERPROFILE\.cache\openwhispr\parakeet-models\parakeet-unified-en-0.6b\tokens.txt" `
-   --encoder="$env:USERPROFILE\.cache\openwhispr\parakeet-models\parakeet-unified-en-0.6b\encoder.int8.onnx" `
-   --decoder="$env:USERPROFILE\.cache\openwhispr\parakeet-models\parakeet-unified-en-0.6b\decoder.int8.onnx" `
-   --joiner="$env:USERPROFILE\.cache\openwhispr\parakeet-models\parakeet-unified-en-0.6b\joiner.int8.onnx" `
-   --port=6006 --num-threads=2 --debug
-```
+[Windows PowerShell smoke run 1](parakeet-cuda-swap/smoke_run_1.pwsh)
 
 Model loaded, server printed `Listening on: 6006`. `nvidia-smi` showed **no**
 `sherpa-onnx-ws-win32-x64.exe` in its process table — the binary was running
@@ -136,41 +99,6 @@ The swap was rolled back.
 Restores `D:\Program Files\OpenWhispr\resources\bin\` to the pre-swap state.
 Run from any working directory; the only path the script needs is the
 OpenWhispr bin directory.
-
-```fish
-set DST "/mnt/d/Program Files/OpenWhispr/resources/bin"
-
-# Restore the four backed-up files
-for f in sherpa-onnx-ws-win32-x64.exe onnxruntime.dll onnxruntime_providers_shared.dll cargs.dll
-    if test -f "$DST/$f.bak"
-        mv "$DST/$f.bak" "$DST/$f"
-    end
-end
-
-# Remove the four DLLs that did not exist in the original install
-rm -f $DST/onnxruntime_providers_cuda.dll \
-      $DST/onnxruntime_providers_tensorrt.dll \
-      $DST/sherpa-onnx-c-api.dll \
-      $DST/sherpa-onnx-cxx-api.dll
-
-# Remove the CUDA runtime DLLs swept in from the venv
-rm -f $DST/cudart64_12.dll \
-      $DST/cublas64_12.dll \
-      $DST/cublasLt64_12.dll \
-      $DST/nvblas64_12.dll \
-      $DST/cudnn64_9.dll \
-      $DST/cudnn_adv64_9.dll \
-      $DST/cudnn_cnn64_9.dll \
-      $DST/cudnn_ext64_9.dll \
-      $DST/cudnn_graph64_9.dll \
-      $DST/cudnn_heuristic64_9.dll \
-      $DST/cudnn_ops64_9.dll \
-      $DST/cudnn_engines_precompiled64_9.dll \
-      $DST/cudnn_engines_runtime_compiled64_9.dll \
-      $DST/cudnn_engines_tensor_ir64_9.dll \
-      $DST/nvrtc64_120_0.dll \
-      $DST/nvrtc-builtins64_12.dll
-```
 
 ## Lessons
 
